@@ -23,8 +23,7 @@ class PlayTests(unittest.TestCase):
             ('Morning Jazz', 'test', 'jazz', '', '', '', serialize_urls(self.urls)),
         )
         self.settings = Settings()
-        self.settings.open(':memory:')
-        self.addCleanup(self.settings.close)
+        self.settings.user(connection=self.stations.connection)
 
     def play(self, *arguments):
         args = commands.add_commands().parse_args(['play', *arguments])
@@ -46,3 +45,9 @@ class PlayTests(unittest.TestCase):
         self.play('morning', 'jazz', '--normalize')
         self.vlc.MediaPlayer.assert_called_once_with(
             self.urls[0], ':sout=#transcode{acodec=fl32,afilter=normvol}:display')
+
+    def test_play_last_reuses_station_but_not_normalization(self):
+        self.play('--normalize', '1')
+        self.vlc.MediaPlayer.reset_mock()
+        self.play('last')
+        self.vlc.MediaPlayer.assert_called_once_with(self.urls[0])
