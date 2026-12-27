@@ -51,3 +51,12 @@ class PlayTests(unittest.TestCase):
         self.vlc.MediaPlayer.reset_mock()
         self.play('last')
         self.vlc.MediaPlayer.assert_called_once_with(self.urls[0])
+
+    def test_normalize_random_station_uses_full_url(self):
+        self.play('--normalize', 'random')
+        self.vlc.MediaPlayer.assert_called_once_with(
+            self.urls[0], ':sout=#transcode{acodec=fl32,afilter=normvol}:display')
+
+    def test_random_station_on_empty_database(self):
+        self.stations.delete_all()
+        self.assertIsNone(self.stations.get_random())
